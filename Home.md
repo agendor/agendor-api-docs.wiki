@@ -1,1 +1,0 @@
-(Exemplos)[https://github.com/agendor/agendor-api-docs/wiki/Exemplos]
