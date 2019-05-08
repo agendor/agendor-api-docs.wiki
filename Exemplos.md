@@ -1,152 +1,109 @@
-## Autenticação - Buscando o Token (também pode ser encontrado em Menu > Integrações)
+Primeiro, você vai precisar de duas coisas para realizar sua integração via API:
 
-```json
-curl https://api.agendor.com.br/v1/auth/token -u "teste@agendor.com.br:agendor_2014"
+- Da ajuda de um programador
+- Do seu token de autenticação (que pode ser encontrado em Menu > Integrações)
 
-{"token":"f23cc874-d25b-4992-b396-8206e2261202"}
+Recomendamos que faça o download do Postman e depois importe a nossa biblioteca de exemplos de uso da API V3. Essa é a forma mais fácil e completa de entender e testar a nossa API.
+
+
+Abaixo também estão alguns exemplos dos casos mais comuns de uso da API:
+
+Obs: Os exemplos abaixo estão com o comando curl, que é um comando já instalado na maioria dos computadores Linux e Mac OS. Se você estiver no Windows, você pode baixá-lo e instalar ou utilizar um simulador online para testar. 
+
+## 1. Como criar uma pessoa passando o e-mail e caso ela exista, apenas atualizá-la? (sem duplicar informações)
+
+```
+curl -X POST \
+  https://api.agendor.com.br/v3/people/upsert \
+  -H 'authorization: Token xxxxx-xxxxx-xxxxx-xxxx-xxxxx' \
+  -H 'content-type: application/json' \
+  -d '{
+	"name": "João",
+	"contact": {
+		"email": "joao@empresa.com.br"
+	}
+}'
 ```
 
-## Pessoa - Buscar por e-mail
+## 2. Como criar uma empresa passando o CNPJ e caso ela exista, apenas atualizá-la? (sem duplicar informações)
 
-```json
-curl https://api.agendor.com.br/v1/people?q=tulio@agendor.com.br -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202"
+curl -X POST \
+  https://api.agendor.com.br/v3/organizations/upsert \
+  -H 'authorization: Token xxxxx-xxxxx-xxxxx-xxxx-xxxxx' \
+  -H 'content-type: application/json' \
+  -d '{
+	"name": "Empresa",
+	"cnpj": "joao@empresa.com.br"
+}'
 
-[{"personId":1607898,"customer":{"reference":{},"plan":{},"userOwner":{"userId":8731,"name":"José"},"phones":[{"number":null,"type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":["tulio@agendor.com.br"],"social":{"facebook":null,"twitter":null,"skype":null,"msn":null,"linkedIn":null}},"user":{"userId":8731,"name":"José"},"organization":null,"phones":[{"number":null,"type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":["tulio@agendor.com.br"],"social":{"facebook":null,"twitter":null,"skype":null,"msn":null,"linkedIn":null},"address":{},"userOwner":{"userId":8731,"name":"José"},"name":"Túlio Monte Azul","role":null,"createTime":"2015-06-09T17:39:14.000Z","ranking":0,"cpf":null}]
+## 3. Como criar um negócio na primeira etapa do funil e agendar uma tarefa do tipo ligação?
+
+#### Criar o negócio
+
+```
+curl -X POST \
+  https://api.agendor.com.br/v3/organizations/8249304/deals \
+  -H 'authorization: Token xxxxx-xxxxx-xxxxx-xxxx-xxxxx' \
+  -H 'content-type: application/json' \
+  -d '{
+	"title": "Venda Delícias de Cacau #776",
+	"value": "123",
+	"dealStage": 1
+}'
 ```
 
-## Pessoa - Buscar por telefone
+#### Criar a tarefa
 
-```json
-curl "https://api.agendor.com.br/v1/people?q=1132808090" -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202"
-
-[{"personId":653106,"customer":{"reference":{},"plan":{},"userOwner":null,"phones":[{"number":"(11) 3280-8090","type":"work"},{"number":"(11) 98055-9999","type":"mobile"},{"number":null,"type":"fax"}],"emails":["leadteste@rdstation.com.br"],"social":{"facebook":null,"twitter":null,"skype":null,"msn":null,"linkedIn":null}},"user":{"userId":8731,"name":"José"},"organization":null,"phones":[{"number":"(11) 3280-8090","type":"work"},{"number":"(11) 98055-9999","type":"mobile"},{"number":null,"type":"fax"}],"emails":["leadteste@rdstation.com.br"],"social":{"facebook":null,"twitter":null,"skype":null,"msn":null,"linkedIn":null},"address":{},"userOwner":null,"name":"Lead teste","role":"Gerente de Marketing","createTime":"2014-07-28T18:01:21.000Z","ranking":0,"cpf":null}]
+```
+curl -X POST \
+  https://api.agendor.com.br/v3/deals/4735940/tasks \
+  -H 'authorization: Token xxxxx-xxxxx-xxxxx-xxxx-xxxxx' \
+  -H 'content-type: application/json' \
+  -d '{
+	"text": "Ligar",
+	"due_date": "2018-06-05T12:00:00Z",
+	"user": "70",
+	"type": "LIGACAO"
+}'
 ```
 
-## Pessoa - Buscar por celular e exibindo o JSON formatado
+## 4. Como buscar uma pessoa pelo e-mail?
 
-```json
-curl "https://api.agendor.com.br/v1/people?q=11980559999&pretty=true" -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202"
+curl -X GET \
+  'https://api.agendor.com.br/v3/people?email=joao@acme.com.br' \
+  -H 'authorization: Token xxxxx-xxxxx-xxxxx-xxxx-xxxxx' \
+  -H 'content-type: application/json'
 
-[
-  {
-    "personId": 653106,
-    "customer": {
-      "reference": {},
-      "plan": {},
-      "userOwner": null,
-      "phones": [
-        {
-          "number": "(11) 3280-8090",
-          "type": "work"
-        },
-        {
-          "number": "(11) 98055-9999",
-          "type": "mobile"
-        },
-        {
-          "number": null,
-          "type": "fax"
-        }
-      ],
-      "emails": [
-          "leadteste@rdstation.com.br"
-      ],
-      "social": {
-          "facebook": null,
-          "twitter": null,
-          "skype": null,
-          "msn": null,
-          "linkedIn": null
-      }
-    },
-    "user": {
-      "userId": 8731,
-      "name": "José"
-    },
-    "organization": null,
-    "phones": [
-      {
-        "number": "(11) 3280-8090",
-        "type": "work"
-      },
-      {
-        "number": "(11) 98055-9999",
-        "type": "mobile"
-      },
-      {
-        "number": null,
-        "type": "fax"
-      }
-    ],
-    "emails": [
-      "leadteste@rdstation.com.br"
-    ],
-    "social": {
-      "facebook": null,
-      "twitter": null,
-      "skype": null,
-      "msn": null,
-      "linkedIn": null
-    },
-    "address": {},
-    "userOwner": null,
-    "name": "Lead teste",
-    "role": "Gerente de Marketing",
-    "createTime": "2014-07-28T18:01:21.000Z",
-    "ranking": 0,
-    "cpf": null
-  }
-]
+## 5. Como buscar as pessoas criadas ou atualizadas na última hora?
+
+#### Supondo que agora são 08:00 da manhã do dia 05 de Junho, vamos enviar o parâmetro since=2018-06-05T07:00:00Z
+
+```
+curl -X GET \
+  'https://api.agendor.com.br/v3/people/stream?since=2018-06-05T07%3A00%3A00Z' \
+  -H 'authorization: Token c649bfb0-ba98-43c7-8606-48d383e1839d' \
+  -H 'cache-control: no-cache' \
+  -H 'content-type: application/json' \
+  -H 'postman-token: 8a19984b-4e00-5757-7632-144cf4d1af0e'
 ```
 
+Por padrão, serão retornados os 3 itens mais recentes. Se houverem mais para serem buscados, a resposta irá conter o atributo links.next com a URL necessária para requisitar a próxima página.
 
-## Tarefa - Criar tarefa para uma pessoa
+## 6. Como buscar as empresas criadas ou atualizadas na última hora?
 
-```json
-curl "https://api.agendor.com.br/v1/tasks" -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202" -X POST -d "person=653106" -d "text=Retornar contato" -d "dueDate=2015-09-09T15:40:00.000Z" -d "assignedUsers=[8731]"
+#### Supondo que agora são 08:00 da manhã do dia 05 de Junho, vamos enviar o parâmetro since=2018-06-05T07:00:00Z
 
-{"taskId":5624261,"deal":{"dealId":null,"name":null},"organization":{"organizationId":null,"name":null},"person":{"personId":653106,"name":"Lead teste"},"user":{"userId":8731,"name":"José"},"text":"Retornar contato","dueDate":"2015-09-09T18:40:00.000Z","createTime":"2015-09-09T21:42:29.000Z","done":null,"doneTime":null,"doneUser":{"dealId":null,"name":null}}
+```
+curl -X GET \
+  'https://api.agendor.com.br/v3/organizations/stream?since=2018-06-05T07%3A00%3A00Z' \
+  -H 'authorization: Token c649bfb0-ba98-43c7-8606-48d383e1839d' \
+  -H 'cache-control: no-cache' \
+  -H 'content-type: application/json' \
+  -H 'postman-token: 8a19984b-4e00-5757-7632-144cf4d1af0e'
 ```
 
-## Empresa - Buscar por nome
+Por padrão, serão retornados os 3 ítens mais recentes. Se houverem mais para serem buscados, a resposta irá conter o atributo links.next com a URL necessária para requisitar a próxima página.
 
-```json
-curl https://api.agendor.com.br/v1/organizations?q=Acme -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202"
+----
 
-[{"organizationId":2639132,"customer":{"legalName":null,"logo":null,"createTime":"2015-08-04T02:22:35.000Z","reference":{},"plan":{},"userOwner":{"userId":8731,"name":"José"},"phones":[{"number":null,"type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":[null],"social":{"facebook":null,"twitter":null,"skype":null,"linkedIn":null}},"user":{"userId":8731},"phones":[{"number":null,"type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":[null],"social":{"facebook":null,"twitter":null,"skype":null,"linkedIn":null},"address":{"postalCode":null,"country":"Brasil","state":null,"city":null,"district":null,"streetName":null,"streetNumber":null,"additionalInfo":null},"userOwner":{"userId":8731,"name":"José"},"nickname":"Acme","legalName":null,"cnpj":null,"description":null,"website":null,"createTime":"2015-08-04T02:22:35.000Z","ranking":0}]
-```
-
-## Empresa - Criar uma empresa
-
-```json
-curl "https://api.agendor.com.br/v1/organizations" -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202" -X POST -d "nickname=Acme2"
-
-{"organizationId":2859324,"customer":{"legalName":null,"logo":null,"createTime":"2015-09-09T21:45:10.000Z","reference":{},"plan":{},"userOwner":null,"phones":[{"number":null,"type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":[null],"social":{"facebook":null,"twitter":null,"skype":null,"linkedIn":null}},"user":{"userId":8731},"phones":[{"number":null,"type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":[null],"social":{"facebook":null,"twitter":null,"skype":null,"linkedIn":null},"address":{"postalCode":null,"country":"Brasil","state":null,"city":null,"district":null,"streetName":null,"streetNumber":null,"additionalInfo":null},"userOwner":null,"nickname":"Acme2","legalName":null,"cnpj":null,"description":null,"website":null,"createTime":"2015-09-09T21:45:10.000Z","ranking":0}
-```
-
-
-## Pessoa - Criar uma pessoa com telefone para a empresa recém criada 
-
-```json
-curl "https://api.agendor.com.br/v1/people" -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202" -X POST -H "Content-type: application/json" -d "{ \"organization\": 2859324, \"name\":\"John\", \"phones\":[{\"number\": \"(11) 99999-5555\", \"type\": \"work\"}]}"
-
-{"personId":2557853,"customer":{"reference":{},"plan":{},"userOwner":null,"phones":[{"number":"(11) 99999-5555","type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":[],"social":{}},"user":{"userId":8731,"name":"José"},"organization":{"organizationId":2859324,"nickname":"Acme2"},"phones":[{"number":"(11) 99999-5555","type":"work"},{"number":null,"type":"mobile"},{"number":null,"type":"fax"}],"emails":[],"social":{},"address":{},"userOwner":null,"name":"John","role":null,"createTime":"2015-09-09T21:50:37.000Z","ranking":null,"cpf":null}
-```
-
-## Negócio - Criar negócio associado a empresa recém criada
-
-```json
-curl "https://api.agendor.com.br/v1/deals" -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202" -X POST -d "title=Atendimento Prestus – Tel: XXXX" -d "organization=2859324"
-
-{"dealId":864844,"organization":{"organizationId":2859324,"name":"Acme2"},"person":{},"user":{"userId":8731,"name":"José"},"dealStage":{"dealStageId":null,"name":null},"dealStatus":{"dealStatusId":1,"name":"Em andamento"},"userOwner":null,"title":"Atendimento Prestus – Tel: XXXX","description":null,"startTime":null,"endTime":null,"createTime":"2015-09-09T21:53:36.000Z","ranking":null,"value":null,"allowedUsers":{"userId":8731,"name":"José"}}
-```
-
-## Tarefa - Criar tarefa para um negócio
-
-```json
-curl "https://api.agendor.com.br/v1/tasks" -H "Authorization: Token f23cc874-d25b-4992-b396-8206e2261202" -X POST -d "deal=864844" -d "text=Retornar contato" -d "dueDate=2015-09-09T15:40:00.000Z" -d "assignedUsers=[8731]"
-
-{"taskId":5624261,"deal":{"dealId":null,"name":null},"organization":{"organizationId":null,"name":null},"person":{"personId":653106,"name":"Lead teste"},"user":{"userId":8731,"name":"José"},"text":"Retornar contato","dueDate":"2015-09-09T18:40:00.000Z","createTime":"2015-09-09T21:42:29.000Z","done":null,"doneTime":null,"doneUser":{"dealId":null,"name":null}}
-```
-
-*Detalhe: Na criação de tarefa, pode passar a data com o timezone BRT (-03:00) apesar de no retorno ela ser exibida em UTC.*
+Dúvidas com relação a esse conteúdo? Procure nossa equipe de Suporte nos [canais disponíveis](https://ajuda.agendor.com.br/geral/como-funciona-o-suporte-do-agendor)!
