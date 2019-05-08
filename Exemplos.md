@@ -3,7 +3,7 @@ Primeiro, você vai precisar de duas coisas para realizar sua integração via A
 - Da ajuda de um programador
 - Do seu token de autenticação (que pode ser encontrado em Menu > Integrações)
 
-Recomendamos que faça o download do Postman e depois importe a nossa biblioteca de exemplos de uso da API V3. Essa é a forma mais fácil e completa de entender e testar a nossa API.
+Recomendamos que faça o download do Postman e depois importe a [nossa biblioteca de exemplos de uso da API V3](https://www.getpostman.com/collections/21838a63046436b0b9c2). Essa é a forma mais fácil e completa de entender e testar a nossa API.
 
 
 Abaixo também estão alguns exemplos dos casos mais comuns de uso da API:
